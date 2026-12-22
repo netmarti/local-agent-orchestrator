@@ -1,59 +1,68 @@
-# 🤖 Local Agent Orchestrator
+# Local Agent Orchestrator
 
-> **Orquestación descentralizada de agentes de IA locales.** Ejecuta múltiples agentes especializados colaborando sin depender de la nube. Privacidad total, costos cero.
+> Orquestación de agentes de IA locales, sin depender de la nube: privacidad y coste cero como punto de partida.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Local First](https://img.shields.io/badge/Local--First-Yes-green.svg)](https://localfirstweb.dev/)
 
-## ✨ Características Principales
+## Estado actual
 
-- **🔒 Privacidad Garantizada:** Todo corre localmente. Tus datos nunca salen de tu máquina.
-- **🧩 Arquitectura Modular:** Agrega nuevos agentes especializados fácilmente (Web, Código, Redacción).
-- **💰 Costo Cero:** Usa modelos locales gratuitos (Llama 3, Mistral vía Ollama) en lugar de APIs costosas.
-- **⚡ Orquestación Inteligente:** Un "Manager" asigna tareas dinámicamente a los mejores agentes disponibles.
-- **🐳 Listo para Docker:** Despliegue sencillo y reproducible.
+Prototipo en desarrollo. Hoy funciona la base del orquestador:
 
-## 🚀 Quick Start
+- Carga la configuración de agentes y modelo desde `config/config.yaml`.
+- Registra los agentes activados en la configuración (`web_researcher`, `code_analyzer`, `text_summarizer`, `document_reader`).
+- Asigna cada tarea al agente pedido por nombre o por especialidad (por ejemplo, `python` va a `code_analyzer`).
+- Ejecuta una demostración con cuatro tareas de ejemplo y registra la actividad en `logs/orchestrator.log`.
 
-### Prerrequisitos
-- Python 3.10 o superior
-- [Ollama](https://ollama.ai) instalado y corriendo localmente
-- Docker (opcional, para contenedores)
+Todavía no hace, y no queremos aparentarlo:
 
-### Instalación Rápida
+- No llama aún a Ollama ni a ningún modelo: la respuesta de cada agente es simulada.
+- Los paquetes `src/agents/` y `src/orchestrator/` están vacíos, a la espera de la implementación de cada agente.
+- No hay Docker ni pruebas automatizadas por ahora.
+
+## Puesta en marcha
+
+Requisitos: Python 3.10 o superior.
 
 ```bash
-# Clonar el repositorio
 git clone https://github.com/netmarti/local-agent-orchestrator.git
 cd local-agent-orchestrator
-
-# Instalar dependencias
 pip install -r requirements.txt
-
-# Configurar tu modelo local (ejemplo con Llama 3)
-ollama pull llama3
-
-# Ejecutar el orquestador
 python src/main.py
+```
+
+La demostración asigna cada tarea a su agente y muestra el resultado por consola. La carpeta `logs/` se crea sola si no existe.
+
+Ollama será necesario cuando los agentes llamen de verdad a un modelo local; la configuración ya prevé el modelo (`llama3` por defecto en `config/config.yaml`).
+
+## Estructura
+
+```text
 local-agent-orchestrator/
 ├── src/
-│   ├── main.py              # Punto de entrada
-│   ├── orchestrator/        # Lógica del orquestador principal
-│   └── agents/              # Agentes especializados (Web, Code, Writer)
+│   ├── main.py          # Orquestador y demostración
+│   ├── utils.py         # Utilidades (simulación y chequeo de Ollama)
+│   ├── agents/          # Agentes especializados (pendiente)
+│   └── orchestrator/    # Lógica del orquestador (pendiente)
 ├── config/
-│   └── config.yaml          # Configuración de modelos y agentes
-├── docs/                    # Documentación detallada
-└── tests/                   # Pruebas unitarias
-🛠️ Cómo Funciona
-El Orquestador recibe una tarea compleja (ej: "Analiza este PDF y resume los puntos clave").
-Desglosa la tarea en subtareas manejables.
-Asigna cada subtarea al agente especializado más adecuado (ej: Agente "Lector" para el PDF, Agente "Resumidor" para el texto).
-Comparte resultados entre agentes y entrega el resultado final.
-🌟 Contribuir
-¡Las contribuciones son bienvenidas! Si tienes ideas para nuevos agentes o mejoras en la arquitectura, abre un Issue o envía un Pull Request.
+│   └── config.yaml      # Modelo, agentes y parámetros
+└── requirements.txt
+```
 
-📄 Licencia
-Este proyecto está bajo la licencia MIT. Ver LICENSE para más detalles.
+## Cómo funciona
 
-Hecho con ❤️ por Daniel (netmarti) para la comunidad de IA Local.
+1. El orquestador lee `config/config.yaml` y activa los agentes marcados como `enabled`.
+2. Cada tarea puede pedir un agente por nombre (`code_analyzer`) o una especialidad (`python`); si no hay coincidencia, se asigna al primer agente disponible.
+3. El agente devuelve su respuesta (hoy simulada) y todo queda registrado en el log.
+
+## Siguientes pasos
+
+- Conectar con Ollama para respuestas reales de un modelo local.
+- Implementar los agentes especializados en `src/agents/`.
+- Añadir pruebas automatizadas de la asignación de tareas.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
+
+Hecho por Daniel (netmarti) para la comunidad de IA local.
