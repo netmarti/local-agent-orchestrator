@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional
 
 # Configuración básica de logging
+Path("logs").mkdir(exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -77,10 +78,14 @@ class AgentOrchestrator:
         # Selección simple de agente (en producción sería más inteligente)
         selected_agent = None
         if required_specialty:
-            for name, settings in self.agents.items():
-                if required_specialty in settings.get('specialties', []):
-                    selected_agent = name
-                    break
+            if required_specialty in self.agents:
+                # La especialidad pedida puede ser el nombre del agente
+                selected_agent = required_specialty
+            else:
+                for name, settings in self.agents.items():
+                    if required_specialty in settings.get('specialties', []):
+                        selected_agent = name
+                        break
                     
         if not selected_agent:
             # Usar el primer agente disponible
